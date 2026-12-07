@@ -115,11 +115,41 @@ class Pag:
 
 URL_BASE = "https://casadatapadaturismo.pt/"
 
+def url_pagina(lingua, pagina):
+    """Endereço público de uma página (a página inicial fica só com a pasta)."""
+    return f'{URL_BASE}{"" if lingua == "pt" else lingua + "/"}{"" if pagina == "index.html" else pagina}'
+
+def ficha_alojamento(c):
+    """Dados do alojamento para o Google (schema.org), só na página inicial de cada língua."""
+    dados = {
+        "@context": "https://schema.org",
+        "@type": "LodgingBusiness",
+        "name": "Casa da Tapada",
+        "alternateName": "Casa da Tapada Turismo Rural",
+        "description": c.T["meta"]["index"][1],
+        "url": url_pagina(c.l, "index.html"),
+        "image": f"{URL_BASE}fotos/f71.jpg",
+        "logo": f"{URL_BASE}fotos/logo.jpeg",
+        "telephone": TEL,
+        "email": EMAIL,
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Tapada",
+            "postalCode": "6230-130",
+            "addressLocality": "Atalaia do Campo, Fundão",
+            "addressCountry": "PT",
+        },
+        "sameAs": [u for u in (INSTAGRAM, FACEBOOK, AIRBNB, BOOKING, GOOGLE_AVALIACOES) if u],
+    }
+    js = json.dumps(dados, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    corpo = "\n".join("    " + linha for linha in js.splitlines())
+    return f'    <script type="application/ld+json">\n{corpo}\n    </script>\n'
+
 def head(c, chave):
     T = c.T
     titulo, desc = T["meta"][chave]
     alternates = "\n".join(
-        f'    <link rel="alternate" hreflang="{l}" href="{URL_BASE}{"" if l == "pt" else l + "/"}{c.p}">' for l in LINGUAS)
+        f'    <link rel="alternate" hreflang="{l}" href="{url_pagina(l, c.p)}">' for l in LINGUAS)
     return f'''<!DOCTYPE html>
 <html lang="{T["html_lang"]}">
 <head>
@@ -132,14 +162,15 @@ def head(c, chave):
     <meta property="og:description" content="{esc_attr(desc)}">
     <meta property="og:image" content="{URL_BASE}fotos/f71.jpg">
     <meta property="og:locale" content="{T["og_locale"]}">
+    <link rel="canonical" href="{url_pagina(c.l, c.p)}">
 {alternates}
-    <link rel="alternate" hreflang="x-default" href="{URL_BASE}{c.p}">
+    <link rel="alternate" hreflang="x-default" href="{url_pagina("pt", c.p)}">
     <link rel="icon" href="{c.foto("logo")}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{c.raiz}style.css">
-</head>
+{ficha_alojamento(c) if chave == "index" else ""}</head>
 <body>
 '''
 
@@ -767,6 +798,23 @@ CONSTRUTORES = {
     "historia.html": ("historia", p_historia), "reservar.html": ("reservar", p_reservar), "legal.html": ("legal", p_legal),
 }
 
+def mapa_do_site():
+    """sitemap.xml para o Google: todas as páginas, cada uma com as versões nas outras línguas."""
+    blocos = []
+    for l in LINGUAS:
+        for p in PAGINAS:
+            versoes = "\n".join(
+                f'    <xhtml:link rel="alternate" hreflang="{o}" href="{url_pagina(o, p)}"/>' for o in LINGUAS)
+            blocos.append(f'  <url>\n    <loc>{url_pagina(l, p)}</loc>\n{versoes}\n'
+                          f'    <xhtml:link rel="alternate" hreflang="x-default" href="{url_pagina("pt", p)}"/>\n  </url>')
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+            + "\n".join(blocos) + "\n</urlset>\n")
+
+def escrever(caminho, texto):
+    with open(caminho, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(texto)
+
 def main():
     total = 0
     for l in LINGUAS:
@@ -776,10 +824,11 @@ def main():
             c = Pag(l, p)
             chave, f = CONSTRUTORES[p]
             html = head(c, chave) + topo(c) + "\n    <main>\n" + f(c) + "\n    </main>\n" + rodape(c)
-            with open(os.path.join(pasta, p), "w", encoding="utf-8", newline="\n") as fh:
-                fh.write(html)
+            escrever(os.path.join(pasta, p), html)
             total += 1
-    print(f"{total} páginas geradas em {SAIDA}")
+    escrever(os.path.join(SAIDA, "sitemap.xml"), mapa_do_site())
+    escrever(os.path.join(SAIDA, "robots.txt"), f"User-agent: *\nAllow: /\n\nSitemap: {URL_BASE}sitemap.xml\n")
+    print(f"{total} páginas, sitemap.xml e robots.txt gerados em {SAIDA}")
 
 if __name__ == "__main__":
     main()

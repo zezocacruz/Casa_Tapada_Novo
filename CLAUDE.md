@@ -37,7 +37,7 @@ O Rodrigo trabalha em dois computadores e não usa o Git sozinho: é o Claude qu
   - **CNAME** `www` para `zezocacruz.github.io.`.
 - **Não mudar os servidores DNS** (as condições deste domínio da Amen obrigam a usar os deles) nem mexer nos registos MX, TXT, SRV e nos CNAME do email (`mail`, `smtp`, `webmail`, `autoconfig`, `key-ampt…`).
 - No GitHub, o domínio está ligado em **Settings → Pages → Custom domain**, com **Enforce HTTPS**. Como o site é publicado pelo Actions, não é preciso ficheiro `CNAME`.
-- O `URL_BASE` no `gerar.py` tem de ser o endereço do domínio (é usado nas ligações entre línguas e na imagem de partilha).
+- O `URL_BASE` no `gerar.py` tem de ser o endereço do domínio (é usado no endereço canónico, nas ligações entre línguas, na imagem de partilha, no `sitemap.xml` e na ficha do alojamento).
 - Cada PC precisa do Git e do Python 3 instalados (`winget install Git.Git` e `winget install Python.Python.3.12`).
 
 ## Estrutura das pastas
@@ -46,6 +46,7 @@ O Rodrigo trabalha em dois computadores e não usa o Git sozinho: é o Claude qu
   - `gerar.py` tem os modelos das páginas e os dados fixos: telefone, email, Airbnb, Booking (vazio por agora), Facebook, RNAL e as fotos que passam no topo (`HERO`).
   - `textos/pt.py`, `en.py`, `es.py` e `fr.py` têm todos os textos. As 4 línguas têm de ter sempre as mesmas chaves.
   - Para gerar o site: `python gerar.py`. Escreve as 24 páginas na pasta `codigo_git_NOVO`: o português na raiz e o inglês, o espanhol e o francês nas pastas `en/`, `es/` e `fr/`.
+  - Para o Google, o `gerar.py` também escreve o `sitemap.xml` e o `robots.txt`, põe o endereço canónico em cada página e a ficha do alojamento (JSON-LD `LodgingBusiness`, com nome, morada, telefone, email e redes) na página inicial de cada língua. Se mudarem o telefone, o email ou as redes, a ficha atualiza-se sozinha.
   - `fotos_base/`: as fotos do site em JPG, tal como chegaram (f1.jpg, f2.jpg, ..., logo.jpeg). **Não vão para o site diretamente.**
   - `otimizar_fotos.py`: cria as versões leves em `codigo_git_NOVO/fotos/` (`fNN.webp` até 1600 px, `fNN-800.webp` para telemóvel e cartões, `f71.jpg` para a partilha nas redes e `logo.jpeg` com 256 px) e escreve as medidas em `fotos.json`. Só se corre quando se muda ou acrescenta uma foto, e precisa do Pillow (`python -m pip install pillow`).
   - Para pôr uma foto nova: copiar o JPG para `fotos_base/`, correr `python otimizar_fotos.py`, usar o nome no `gerar.py` e correr `python gerar.py`. Nas páginas, as fotos entram com `c.img(...)`, que deixa o browser escolher a versão pequena ou a grande.
