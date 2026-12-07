@@ -81,6 +81,7 @@ O Rodrigo trabalha em dois computadores e não usa o Git sozinho: é o Claude qu
   - no topo, duas caixas: "Diretamente connosco" (realçada, com o selo "Fica a ganhar": sem intermediários nem comissões) e "Pelo Airbnb";
   - calendário só para escolher datas. **Não mostra dias ocupados.** Por baixo está a frase "A disponibilidade da reserva será confirmada pelo proprietário.";
   - formulário que monta a mensagem para o WhatsApp ou para o email;
+  - por baixo dos dois botões, "Prefere outra forma?": botão **Copiar mensagem** (a mesma mensagem, para colar onde a pessoa quiser), link para a conversa no Instagram (`ig.me/m/casadatapadaturismo`; o Instagram não deixa levar a mensagem já escrita) e o endereço de email à vista, para quem não tem aplicação de email no computador;
   - preço "sob consulta". **Não mostrar preços por noite.**
 - **Avaliações:** aparecem na língua da página. A da Celine é original em francês e está traduzida nas outras línguas.
 - **Barra de atalhos (A Casa, Região, Legal):** o atalho da secção onde a pessoa está fica realçado.

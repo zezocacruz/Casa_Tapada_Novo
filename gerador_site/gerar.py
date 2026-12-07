@@ -37,6 +37,7 @@ TEL_VISIVEL = "+351 927 539 498"
 EMAIL = "casadatapadaturismo@gmail.com"
 EMAIL_RECLAMACOES = "casadatapadaturismo@gmail.com"
 INSTAGRAM = "https://www.instagram.com/casadatapadaturismo/"
+INSTAGRAM_MENSAGEM = "https://ig.me/m/casadatapadaturismo"   # abre a conversa no Instagram
 AIRBNB = "https://www.airbnb.pt/rooms/1791404531724363427"
 # Perfil "Casa da Tapada Turismo Rural" no Google Maps (avaliações públicas)
 GOOGLE_AVALIACOES = "https://maps.google.com/?cid=9964221634762812004"
@@ -670,7 +671,12 @@ def p_reservar(c):
         "tel": TEL.replace("+", ""), "email": EMAIL,
         "msg": K["msg"], "assunto": K["assunto"],
         "noite": K["noite"], "noites": K["noites"], "sim": K["sim"], "nao": K["nao"],
+        "copiar": K["copiar"], "copiado": K["copiado"], "copiar_erro": K["copiar_erro"],
     }
+    # "Prefere outra forma?": copiar a mensagem e mandá-la pelo Instagram ou pelo email da pessoa
+    outra_texto = (K["outra_texto"]
+                   .replace("{IG}", f'<a href="{INSTAGRAM_MENSAGEM}" target="_blank" rel="noopener">@casadatapadaturismo</a>')
+                   .replace("{EMAIL}", f'<a href="mailto:{EMAIL}">{EMAIL.replace("@", "@<wbr>")}</a>'))
     dados_json = json.dumps(dados, ensure_ascii=False).replace("</", "<\\/")
     hosp = "\n".join(f'                            <option value="{n}"{" selected" if n == 2 else ""}>{n}</option>' for n in range(1, 7))
     return f'''
@@ -741,6 +747,11 @@ def p_reservar(c):
                 <p class="pedido-aviso" id="pedAviso" hidden>{K["aviso"]}</p>
                 <a href="#" class="btn btn-principal" id="pedWa" target="_blank" rel="noopener">{K["btn_wa"]}</a>
                 <a href="#" class="btn btn-contorno-escuro" id="pedEmail">{K["btn_email"]}</a>
+                <div class="pedido-outra">
+                    <p class="pedido-outra-titulo">{K["outra_titulo"]}</p>
+                    <button type="button" class="btn-copiar" id="pedCopiar" aria-live="polite">{K["copiar"]}</button>
+                    <p>{outra_texto}</p>
+                </div>
             </form>
             <script type="application/json" id="calendario-dados">{dados_json}</script>
         </section>

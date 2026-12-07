@@ -197,6 +197,7 @@
             animais: document.getElementById('pedAnimais'), nome: document.getElementById('pedNome'),
             notas: document.getElementById('pedNotas'), aviso: document.getElementById('pedAviso'),
             wa: document.getElementById('pedWa'), email: document.getElementById('pedEmail'),
+            copiar: document.getElementById('pedCopiar'),
         };
 
         const mensagem = function () {
@@ -229,6 +230,7 @@
             }
             campos.wa.classList.toggle('desativado', !completo);
             campos.email.classList.toggle('desativado', !completo);
+            if (campos.copiar) campos.copiar.classList.toggle('desativado', !completo);
         };
 
         const desenhar = function () {
@@ -305,6 +307,41 @@
                 cal.scrollIntoView({ behavior: 'smooth', block: 'start' });
             });
         });
+        // "Copiar mensagem": a mesma mensagem do WhatsApp/email, para colar no Instagram ou noutro email
+        if (campos.copiar) {
+            let tempoCopiar;
+            const mostrarCopiar = function (texto) {
+                campos.copiar.textContent = texto;
+                clearTimeout(tempoCopiar);
+                tempoCopiar = setTimeout(function () { campos.copiar.textContent = D.copiar; }, 4000);
+            };
+            const copiarAntigo = function (msg) {   // para browsers sem navigator.clipboard
+                const t = document.createElement('textarea');
+                t.value = msg;
+                t.setAttribute('readonly', '');
+                t.style.position = 'fixed';
+                t.style.opacity = '0';
+                document.body.appendChild(t);
+                t.select();
+                let ok = false;
+                try { ok = document.execCommand('copy'); } catch (erro) { ok = false; }
+                document.body.removeChild(t);
+                mostrarCopiar(ok ? D.copiado : D.copiar_erro);
+            };
+            campos.copiar.addEventListener('click', function () {
+                if (!(inicio && fim)) {
+                    campos.aviso.hidden = false;
+                    cal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    return;
+                }
+                const msg = mensagem();
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(msg).then(function () { mostrarCopiar(D.copiado); }, function () { copiarAntigo(msg); });
+                } else {
+                    copiarAntigo(msg);
+                }
+            });
+        }
         [campos.entrada, campos.saida].forEach(function (c) {
             c.addEventListener('click', function () { cal.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
         });
