@@ -37,6 +37,7 @@ O Rodrigo trabalha em dois computadores e não usa o Git sozinho: é o Claude qu
   - **CNAME** `www` para `zezocacruz.github.io.`.
 - **Não mudar os servidores DNS** (as condições deste domínio da Amen obrigam a usar os deles) nem mexer nos registos MX, TXT, SRV e nos CNAME do email (`mail`, `smtp`, `webmail`, `autoconfig`, `key-ampt…`).
 - No GitHub, o domínio está ligado em **Settings → Pages → Custom domain**, com **Enforce HTTPS**. Como o site é publicado pelo Actions, não é preciso ficheiro `CNAME`.
+- **Google Search Console:** a propriedade de domínio `casadatapadaturismo.pt` foi verificada a 07/12/2026 com um registo **TXT** `google-site-verification=…` na zona DNS da Amen. **Esse TXT não se pode apagar**, senão a verificação perde-se. O mapa do site a submeter lá é `sitemap.xml`.
 - O `URL_BASE` no `gerar.py` tem de ser o endereço do domínio (é usado no endereço canónico, nas ligações entre línguas, na imagem de partilha, no `sitemap.xml` e na ficha do alojamento).
 - Cada PC precisa do Git e do Python 3 instalados (`winget install Git.Git` e `winget install Python.Python.3.12`).
 
