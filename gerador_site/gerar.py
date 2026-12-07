@@ -113,7 +113,7 @@ class Pag:
             return f"../{self.p}"
         return f"../{outra}/{self.p}"
 
-URL_BASE = "https://zezocacruz.github.io/Casa_Tapada_Novo/"
+URL_BASE = "https://casadatapadaturismo.pt/"
 
 def head(c, chave):
     T = c.T

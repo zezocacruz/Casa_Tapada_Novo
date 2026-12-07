@@ -1,6 +1,6 @@
 # Casa da Tapada: site (instruções para o Claude)
 
-Site estático (HTML, CSS e JavaScript simples) do alojamento local **Casa da Tapada**: moradia de turismo rural em Tapada, 6230-130 Atalaia do Campo, Fundão (Beira Baixa). Publicado no GitHub Pages: https://zezocacruz.github.io/Casa_Tapada_Novo/
+Site estático (HTML, CSS e JavaScript simples) do alojamento local **Casa da Tapada**: moradia de turismo rural em Tapada, 6230-130 Atalaia do Campo, Fundão (Beira Baixa). Publicado no GitHub Pages com domínio próprio: https://casadatapadaturismo.pt/ (o endereço antigo, https://zezocacruz.github.io/Casa_Tapada_Novo/, passa sozinho para o novo).
 
 O dono do projeto é o Rodrigo, estudante de engenharia. Fala-se em português de Portugal.
 
@@ -28,6 +28,16 @@ O Rodrigo trabalha em dois computadores e não usa o Git sozinho: é o Claude qu
 - Para ver se a publicação correu bem: separador **Actions** do repositório no GitHub.
 - Ficam fora do Git (ver `.gitignore`): as fotos originais, os `.zip`, `codigo_git/`, `codigo_git_NOVO/fotos_git/`, o cartão A6 e o PDF do Livro de Reclamações. Para os ter nos dois PCs, usa-se uma cloud (OneDrive ou Google Drive).
 - Os commits são feitos com o nome `zezocacruz` e o email privado do GitHub (`165302007+zezocacruz@users.noreply.github.com`), para o email pessoal não ficar público.
+
+### Domínio `casadatapadaturismo.pt`
+
+- Registado na **Amen** (amen.pt) a 07/12/2026, em nome do titular do alojamento local. **Renova-se todos os anos até 07/12** (39,50 € + IVA por ano a partir de 2027). Convém ter um lembrete umas semanas antes.
+- Os DNS gerem-se no painel da Amen: domínio → **Domínio & DNS** → **Configuração DNS** → **Editar zona DNS**. Registos do site:
+  - quatro registos **A** em `casadatapadaturismo.pt` para `185.199.108.153`, `185.199.109.153`, `185.199.110.153` e `185.199.111.153` (TTL 3600);
+  - **CNAME** `www` para `zezocacruz.github.io.`.
+- **Não mudar os servidores DNS** (as condições deste domínio da Amen obrigam a usar os deles) nem mexer nos registos MX, TXT, SRV e nos CNAME do email (`mail`, `smtp`, `webmail`, `autoconfig`, `key-ampt…`).
+- No GitHub, o domínio está ligado em **Settings → Pages → Custom domain**, com **Enforce HTTPS**. Como o site é publicado pelo Actions, não é preciso ficheiro `CNAME`.
+- O `URL_BASE` no `gerar.py` tem de ser o endereço do domínio (é usado nas ligações entre línguas e na imagem de partilha).
 - Cada PC precisa do Git e do Python 3 instalados (`winget install Git.Git` e `winget install Python.Python.3.12`).
 
 ## Estrutura das pastas
@@ -77,6 +87,5 @@ O Rodrigo trabalha em dois computadores e não usa o Git sozinho: é o Claude qu
 ## Ainda pendente
 
 - Link do Booking: preencher `BOOKING = ""` no `gerar.py` quando o anúncio estiver ativo. Até lá o Booking não aparece no site.
-- Domínio próprio (por exemplo `casadatapada.pt`): o Rodrigo compra-o quando o site estiver acabado. Nessa altura, mudar o `URL_BASE` no `gerar.py` e ligar o domínio no GitHub Pages.
 - Confirmar os nomes dos cafés e das lojas na página Região.
 - Fotos dos locais da região (opcional). Só se podem usar fotos próprias ou com autorização.
