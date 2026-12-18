@@ -86,9 +86,14 @@ O Rodrigo trabalha em dois computadores e não usa o Git sozinho: é o Claude qu
 - **Avaliações:** aparecem na língua da página. A da Celine é original em francês e está traduzida nas outras línguas.
 - **Barra de atalhos (A Casa, Região, Legal):** o atalho da secção onde a pessoa está fica realçado.
 - **Página Legal:** RNAL 180494/AL, titular Leontino Costa Pinto, NIF 191 479 144, Livro de Reclamações, RGPD, cookies e resolução de litígios (CNIACC).
+- **Página do giveaway** (`casadatapadaturismo.pt/giveaway`): regulamento do passatempo "Escapadinha para dois" no Instagram (19 a 31/12/2026; a estadia pode ser usada até 13/05/2027).
+  - **Só pelo link:** não está no menu nem no `sitemap.xml`, tem `noindex` para o Google não a mostrar e existe só em português (o globo das línguas leva à página inicial de cada língua).
+  - Os textos estão em `gerador_site/textos/giveaway.py` (não faz parte das 4 línguas). O PDF para descarregar está em `codigo_git_NOVO/regulamento-giveaway.pdf` e não é gerado.
+  - Para a retirar: `GIVEAWAY = False` no `gerar.py` e apagar `codigo_git_NOVO/giveaway.html` e o PDF.
 
 ## Ainda pendente
 
 - Link do Booking: preencher `BOOKING = ""` no `gerar.py` quando o anúncio estiver ativo. Até lá o Booking não aparece no site.
 - Confirmar os nomes dos cafés e das lojas na página Região.
 - Fotos dos locais da região (opcional). Só se podem usar fotos próprias ou com autorização.
+- Página do giveaway: perguntar ao Rodrigo se a retira depois de 13/05/2027 (fim do prazo da estadia).

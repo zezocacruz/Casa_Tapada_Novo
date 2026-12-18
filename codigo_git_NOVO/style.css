@@ -497,6 +497,13 @@ a.plataforma:hover { border-color: var(--salvia); color: var(--salvia); }
 .legal-seccao ul { padding-left: 22px; }
 .legal-seccao a { color: var(--salvia); }
 
+/* Página do giveaway (só pelo link) */
+.giveaway { padding-top: 50px; }
+main:has(.giveaway) .pagina-topo-img { object-position: center 28%; }   /* mostrar o telhado da porta */
+.giveaway .legal-seccao:first-child { border-top: 0; padding-top: 0; }
+.giveaway .legal-seccao strong { color: var(--texto); }
+.giveaway-botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 40px 0 10px; }
+
 /* =========================================================
    TELEMÓVEL (até 768px): estrutura própria
    ========================================================= */

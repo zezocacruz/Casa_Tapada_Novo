@@ -31,6 +31,11 @@ TAM_GALERIA = "(max-width: 768px) 75vw, 22vw"
 TAM_METADE = "(max-width: 768px) 90vw, 45vw"
 PAGINAS = ["index.html", "casa.html", "regiao.html", "historia.html", "reservar.html", "legal.html"]
 
+# Página do giveaway (casadatapadaturismo.pt/giveaway): só em português e só para quem tem o link.
+# Os textos estão em textos/giveaway.py. Para a retirar do site, pôr False e apagar o giveaway.html.
+GIVEAWAY = True
+GIVEAWAY_PDF = "regulamento-giveaway.pdf"     # está em codigo_git_NOVO/ (não é gerado)
+
 # ---------------------------------------------------------------- dados fixos
 TEL = "+351927539498"
 TEL_VISIVEL = "+351 927 539 498"
@@ -108,11 +113,13 @@ class Pag:
     def link_lingua(self, outra):
         if outra == self.l:
             return self.p
+        # Página que só existe em português (ex.: giveaway): as outras línguas abrem na página inicial
+        p = self.p if self.p in PAGINAS else "index.html"
         if self.l == "pt":
-            return f"{outra}/{self.p}"
+            return f"{outra}/{p}"
         if outra == "pt":
-            return f"../{self.p}"
-        return f"../{outra}/{self.p}"
+            return f"../{p}"
+        return f"../{outra}/{p}"
 
 URL_BASE = "https://casadatapadaturismo.pt/"
 
@@ -146,11 +153,17 @@ def ficha_alojamento(c):
     corpo = "\n".join("    " + linha for linha in js.splitlines())
     return f'    <script type="application/ld+json">\n{corpo}\n    </script>\n'
 
-def head(c, chave):
+def head(c, chave, meta=None, escondida=False):
+    """escondida=True: página só para quem tem o link (o Google não a mostra e não tem outras línguas)."""
     T = c.T
-    titulo, desc = T["meta"][chave]
-    alternates = "\n".join(
-        f'    <link rel="alternate" hreflang="{l}" href="{url_pagina(l, c.p)}">' for l in LINGUAS)
+    titulo, desc = meta or T["meta"][chave]
+    if escondida:
+        enderecos = '    <meta name="robots" content="noindex">'
+    else:
+        enderecos = "\n".join(
+            [f'    <link rel="canonical" href="{url_pagina(c.l, c.p)}">']
+            + [f'    <link rel="alternate" hreflang="{l}" href="{url_pagina(l, c.p)}">' for l in LINGUAS]
+            + [f'    <link rel="alternate" hreflang="x-default" href="{url_pagina("pt", c.p)}">'])
     return f'''<!DOCTYPE html>
 <html lang="{T["html_lang"]}">
 <head>
@@ -163,9 +176,7 @@ def head(c, chave):
     <meta property="og:description" content="{esc_attr(desc)}">
     <meta property="og:image" content="{URL_BASE}fotos/f71.jpg">
     <meta property="og:locale" content="{T["og_locale"]}">
-    <link rel="canonical" href="{url_pagina(c.l, c.p)}">
-{alternates}
-    <link rel="alternate" hreflang="x-default" href="{url_pagina("pt", c.p)}">
+{enderecos}
     <link rel="icon" href="{c.foto("logo")}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -804,6 +815,31 @@ def p_reservar(c):
 def p_legal(c):
     return c.T["legal_html"].replace("{RNAL}", RNAL).replace("{EMAIL}", EMAIL_RECLAMACOES)
 
+def p_giveaway(c):
+    """Regulamento do giveaway (textos em textos/giveaway.py)."""
+    G = importlib.import_module("giveaway").G
+    ig = f'<a href="{INSTAGRAM}" target="_blank" rel="noopener">@casadatapadaturismo</a>'
+    seccoes = ""
+    for titulo, paras in G["seccoes"]:
+        corpo = ""
+        for p in paras:
+            if isinstance(p, list):
+                itens = "".join(f"<li>{i.replace('{IG}', ig)}</li>" for i in p)
+                corpo += f"                <ul>{itens}</ul>\n"
+            else:
+                corpo += f"                <p>{p.replace('{IG}', ig)}</p>\n"
+        seccoes += f'            <div class="legal-seccao">\n                <h2>{titulo}</h2>\n{corpo}            </div>\n'
+    return pagina_topo(c, G["topo"], "f44") + f'''
+        <section class="legal-pagina giveaway">
+{seccoes}
+            <div class="giveaway-botoes">
+                <a href="{GIVEAWAY_PDF}" class="btn btn-principal" download>{G["btn_pdf"]}</a>
+                <a href="{INSTAGRAM}" class="btn btn-airbnb" target="_blank" rel="noopener">{G["btn_instagram"]}</a>
+            </div>
+            <p class="legal-atualizado">{G["assinatura"]}</p>
+        </section>
+'''
+
 CONSTRUTORES = {
     "index.html": ("index", p_index), "casa.html": ("casa", p_casa), "regiao.html": ("regiao", p_regiao),
     "historia.html": ("historia", p_historia), "reservar.html": ("reservar", p_reservar), "legal.html": ("legal", p_legal),
@@ -839,7 +875,17 @@ def main():
             total += 1
     escrever(os.path.join(SAIDA, "sitemap.xml"), mapa_do_site())
     escrever(os.path.join(SAIDA, "robots.txt"), f"User-agent: *\nAllow: /\n\nSitemap: {URL_BASE}sitemap.xml\n")
-    print(f"{total} páginas, sitemap.xml e robots.txt gerados em {SAIDA}")
+    extra = ""
+    if GIVEAWAY:
+        # Fica fora do sitemap.xml e com noindex: só lá chega quem tem o link
+        if not os.path.exists(os.path.join(SAIDA, GIVEAWAY_PDF)):
+            sys.exit(f"Falta o PDF do giveaway: põe-no em codigo_git_NOVO/{GIVEAWAY_PDF}")
+        c = Pag("pt", "giveaway.html")
+        G = importlib.import_module("giveaway").G
+        html = head(c, None, meta=G["meta"], escondida=True) + topo(c) + "\n    <main>\n" + p_giveaway(c) + "\n    </main>\n" + rodape(c)
+        escrever(os.path.join(SAIDA, "giveaway.html"), html)
+        extra = " (mais a página do giveaway, só pelo link)"
+    print(f"{total} páginas{extra}, sitemap.xml e robots.txt gerados em {SAIDA}")
 
 if __name__ == "__main__":
     main()
